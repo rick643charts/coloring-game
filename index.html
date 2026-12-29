@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Controller test</title>
+<style>
+* { box-sizing:border-box; }
+body { margin:0; height:100vh; overflow:hidden; display:flex; flex-direction:column; background:#b9cdbb; color:#1f3a30; font:3vh/1.3 "Trebuchet MS",sans-serif; }
+#top { padding:2vh; text-align:center; font-size:3.6vh; font-weight:bold; }
+#top.good { background:#1f6b3a; color:#fff; }
+main { flex:1; display:flex; gap:2vw; padding:2vh 2vw; min-height:0; }
+section { flex:1; min-width:0; padding:2vh; background:#fff; border:.6vh solid #1f3a30; border-radius:2vh; display:flex; flex-direction:column; gap:1.5vh; }
+section.on { border-color:#1f6b3a; }
+h1 { margin:0; font-size:4.5vh; }
+.id { font-size:2vh; overflow-wrap:anywhere; }
+.now { font-size:7vh; font-weight:bold; min-height:9vh; }
+.pad { position:relative; align-self:center; height:28vh; width:28vh; background:#e4ede4; border-radius:50%; }
+.dot { position:absolute; left:50%; top:50%; width:6vh; height:6vh; margin:-3vh; border-radius:50%; }
+#p0 .dot { background:#d22f2f; } #p1 .dot { background:#2f6fd0; }
+footer { padding:1vh 2vw; font-size:1.8vh; }
+</style>
+</head>
+<body>
+<div id="top" role="status">Press any button on each controller</div>
+<main>
+  <section id="p0"><h1>Player 1</h1><div class="id">Not found yet</div><div class="now"></div><div class="pad"><div class="dot"></div></div><div class="seen"></div></section>
+  <section id="p1"><h1>Player 2</h1><div class="id">Not found yet</div><div class="now"></div><div class="pad"><div class="dot"></div></div><div class="seen"></div></section>
+</main>
+<footer id="info"></footer>
+<script>
+const NAMES = ["A","B","X","Y","LB","RB","LT","RT","View","Menu","Left stick","Right stick","Up","Down","Left","Right","Xbox"];
+const seen = [new Set(), new Set()];
+const available = !!navigator.getGamepads;
+const engine = (navigator.userAgent.match(/Chrom\w*\/\d+/) || ["unknown browser"])[0];
+document.getElementById("info").textContent = `Screen ${innerWidth} x ${innerHeight}, ${engine}, ${(navigator.userAgent.match(/Tizen [\d.]+/) || ["not a Tizen TV"])[0]}`;
+if (!available) document.getElementById("top").textContent = "This browser does not support controllers";
+
+function frame() {
+  const pads = [...navigator.getGamepads()].filter(p => p && p.connected);
+  [0, 1].forEach(i => {
+    const el = document.getElementById("p" + i), q = c => el.querySelector(c), pad = pads[i];
+    el.classList.toggle("on", !!pad);
+    q(".id").textContent = pad ? pad.id : "Not found yet";
+    const down = pad ? pad.buttons.flatMap((b, n) => b.pressed ? [NAMES[n] || "Button " + n] : []) : [];
+    down.forEach(n => seen[i].add(n));
+    q(".now").textContent = down.join(" + ");
+    q(".seen").textContent = seen[i].size ? "Worked: " + [...seen[i]].join(", ") : "";
+    const [x, y] = pad ? pad.axes : [0, 0];
+    q(".dot").style.transform = `translate(${(x || 0) * 11}vh, ${(y || 0) * 11}vh)`;
+  });
+  const top = document.getElementById("top"), both = seen.every(s => s.size);
+  top.className = both ? "good" : "";
+  top.textContent = both ? "Both controllers work!" : pads.length ? `${pads.length} found. Press buttons on each controller` : "Press any button on each controller";
+  requestAnimationFrame(frame);
+}
+if (available) frame();
+// Keep the TV browser from scrolling when the sticks or arrows are used.
+addEventListener("keydown", e => { if (/^Arrow| |Enter/.test(e.key)) e.preventDefault(); });
+</script>
+</body>
+</html>
