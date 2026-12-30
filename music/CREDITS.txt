@@ -1,0 +1,30 @@
+Music in this folder
+
+All tracks by Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0 License
+https://creativecommons.org/licenses/by/4.0/
+Changes: compressed to smaller files and volume evened out.
+
+Calm
+  "Morning"
+  "Evening"
+  "Almost Bliss"
+  "Crinoline Dreams"
+  "Canon in D for Two Harps"
+  "Teddy Bear Waltz"
+
+Christmas
+  "Silent Night"
+  "It Came Upon a Midnight Clear"
+  "Nouvelle Noel"
+  "Deck the Halls A"
+  "Deck the Halls B"
+  "We Wish you a Merry Christmas"
+
+Country
+  "Fireflies and Stardust"
+  "Porch Swing Days - slower"
+  "Cattails"
+  "Comin Round the Mountain"
+  "Bama Country"
+  "River Valley Breakdown"
